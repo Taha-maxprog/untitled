@@ -360,7 +360,7 @@ All screens use `ConsumerWidget` or `ConsumerStatefulWidget` from Riverpod for r
 - [x] RTL/LTR support scaffolding
 - [x] No compilation errors
 
-**Status**: ✅ READY FOR STAGE 2 - DATABASE SETUP
+**Status**: ✅ Stage 2 Complete - Database layer implemented
 
 ---
 
@@ -386,7 +386,7 @@ All screens use `ConsumerWidget` or `ConsumerStatefulWidget` from Riverpod for r
 
 ---
 
-**Status**: ✅ Stage 1 Complete ✔️ **COMMITTED** - Ready for Stage 2
-**Git Commit**: "Stage 1: Project Foundation - Theme, Localization, and Architecture"
-**Next Milestone**: Database initialization and models (Stage 2)
-**Timestamp**: May 14, 2026 - Stage 1 Committed
+**Status**: ✅ Stage 2 Complete ✔️ **COMMITTED** - Local database, repositories, providers, and tests added
+**Git Commit**: "Stage 2: Add local database, repositories, Riverpod providers, and data-layer tests"
+**Next Milestone**: Stage 3 - UI for prompt management and navigation
+**Timestamp**: May 14, 2026 - Stage 2 Committed

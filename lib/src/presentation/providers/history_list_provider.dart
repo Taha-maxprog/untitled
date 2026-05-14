@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/history_entity.dart';
 import 'database_provider.dart';
 
-class HistoryListNotifier extends StateNotifier<AsyncValue<List<HistoryEntity>>> {
+class HistoryListNotifier
+    extends StateNotifier<AsyncValue<List<HistoryEntity>>> {
   HistoryListNotifier(this._ref) : super(const AsyncValue.loading()) {
     loadHistory();
   }
@@ -56,6 +57,7 @@ class HistoryListNotifier extends StateNotifier<AsyncValue<List<HistoryEntity>>>
   }
 }
 
-final historyListProvider = StateNotifierProvider<HistoryListNotifier, AsyncValue<List<HistoryEntity>>>(
+final historyListProvider =
+    StateNotifierProvider<HistoryListNotifier, AsyncValue<List<HistoryEntity>>>(
   (ref) => HistoryListNotifier(ref),
 );
