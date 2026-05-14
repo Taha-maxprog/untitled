@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,7 @@ class _ReleaseManagerScreenState extends ConsumerState<ReleaseManagerScreen> {
     });
     try {
       final proc = await Process.start('dart', ['tools/velopack/release_manager.dart', '--build', target, '--version', '0.1.0']);
-      await for (final data in proc.stdout.transform(const Utf8Decoder())) {
+      await for (final data in proc.stdout.transform(utf8.decoder)) {
         setState(() => _output += data);
       }
       final exit = await proc.exitCode;

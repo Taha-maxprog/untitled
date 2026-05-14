@@ -74,13 +74,11 @@ class SettingsScreen extends ConsumerWidget {
                   } else {
                     exported = await service.exportPromptsToTxt(prompts);
                   }
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(isArabic
-                          ? 'تم التصدير إلى: ${p.basename(exported.path)}'
-                          : 'Exported: ${p.basename(exported.path)}'),
-                    ));
-                  }
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(isArabic
+                        ? 'تم التصدير إلى: ${p.basename(exported.path)}'
+                        : 'Exported: ${p.basename(exported.path)}'),
+                  ));
                 },
                 itemBuilder: (context) => [
                   const PopupMenuItem(value: 'json', child: Text('JSON')),
@@ -111,11 +109,9 @@ class SettingsScreen extends ConsumerWidget {
                   final dir = await service.getExportDirectoryPath();
                   final exportDir = Directory(dir);
                   if (!await exportDir.exists()) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(isArabic
-                              ? 'مجلد التصدير فارغ' : 'No export folder found')));
-                    }
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(isArabic
+                            ? 'مجلد التصدير فارغ' : 'No export folder found')));
                     return;
                   }
                   final files = exportDir
@@ -124,11 +120,9 @@ class SettingsScreen extends ConsumerWidget {
                       .where((f) => f.path.endsWith('.json'))
                       .toList();
                   if (files.isEmpty) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(isArabic
-                              ? 'لا توجد ملفات JSON في المجلد' : 'No JSON files found')));
-                    }
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(isArabic
+                            ? 'لا توجد ملفات JSON في المجلد' : 'No JSON files found')));
                     return;
                   }
                   final chosen = await showDialog<File?>(
@@ -149,11 +143,9 @@ class SettingsScreen extends ConsumerWidget {
                     for (final pEntity in imported) {
                       await repo.addPrompt(pEntity);
                     }
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(isArabic
-                              ? 'تم الاستيراد بنجاح' : 'Import completed')));
-                    }
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(isArabic
+                        ? 'تم الاستيراد بنجاح' : 'Import completed')));
                   }
                 },
               ),
