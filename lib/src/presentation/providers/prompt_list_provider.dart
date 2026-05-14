@@ -60,6 +60,17 @@ class PromptListNotifier extends StateNotifier<AsyncValue<List<PromptEntity>>> {
       state = AsyncValue.error(error, stackTrace);
     }
   }
+
+  Future<void> updatePrompt(PromptEntity prompt) async {
+    state = const AsyncValue.loading();
+    try {
+      final repository = _ref.read(promptRepositoryProvider);
+      await repository.updatePrompt(prompt);
+      await loadPrompts();
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
+    }
+  }
 }
 
 final promptListProvider =

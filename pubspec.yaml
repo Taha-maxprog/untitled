@@ -33,6 +33,9 @@ dependencies:
   json_annotation: ^4.9.0
   cupertino_icons: ^1.0.6
 
+  # Navigation
+  go_router: ^13.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'src/config/theme/theme_provider.dart';
 import 'src/localization/locale_provider.dart';
-import 'src/presentation/screens/home_screen.dart';
+import 'src/config/routes/app_router.dart';
 
 void main() async {
   // Initialize Flutter bindings
@@ -45,7 +46,7 @@ class _PromptPocketAppState extends ConsumerState<PromptPocketApp> {
     final theme = ref.watch(themeProvider);
     final locale = ref.watch(localeProvider);
 
-    return MaterialApp(
+    return MaterialApp.router(
       // ==================================================================
       // BASIC CONFIGURATION
       // ==================================================================
@@ -74,7 +75,7 @@ class _PromptPocketAppState extends ConsumerState<PromptPocketApp> {
       // ==================================================================
       // HOME & NAVIGATION
       // ==================================================================
-      home: const HomeScreen(),
+      routerConfig: AppRouter.router,
 
       // ==================================================================
       // RESPONSIVE CONFIGURATION (Desktop)
