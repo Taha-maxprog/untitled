@@ -47,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
               ),
-            ).animate().fadeIn(duration: 900.ms).slide(begin: const Offset(0, 0.2), end: Offset.zero),
+            ).animate().fadeIn(duration: 900.ms),
           ],
         ),
       ),
