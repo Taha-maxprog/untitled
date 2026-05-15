@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/prompt_entity.dart';
 import '../../domain/entities/category_entity.dart';
+import '../../config/app_info.dart';
 import 'prompt_screen.dart';
 import 'category_screen.dart';
 import 'history_screen.dart';
@@ -9,10 +10,12 @@ import 'settings_screen.dart';
 import '../widgets/prompt_editor_dialog.dart';
 import '../widgets/category_editor_dialog.dart';
 import '../widgets/search_bar.dart';
+import '../widgets/update_dialog.dart';
 import '../../config/theme/app_colors.dart';
 import '../../localization/locale_provider.dart';
 import '../providers/prompt_list_provider.dart';
 import '../providers/category_list_provider.dart';
+import '../providers/update_provider.dart';
 import '../widgets/floating_quick_note.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -25,6 +28,32 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _selectedIndex = 0;
   String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForUpdates();
+    });
+  }
+
+  Future<void> _checkForUpdates() async {
+    final updateState = ref.read(updateNotifierProvider);
+    final updateInfo = updateState.value;
+    final isArabic = ref.read(isArabicProvider);
+
+    if (updateInfo != null && updateInfo.isNewerThan(appVersion)) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => UpdateDialog(
+            updateInfo: updateInfo,
+            isArabic: isArabic,
+          ),
+        );
+      }
+    }
+  }
 
   Future<void> _showPromptDialog() async {
     final prompt = await showDialog<PromptEntity>(

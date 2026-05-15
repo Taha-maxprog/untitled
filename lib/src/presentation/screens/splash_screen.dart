@@ -34,10 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 'assets/images/logo.png',
                 width: 120,
                 height: 120,
-              )
-                  .animate()
-                  .scale(begin: 0.8, end: 1.0, duration: 800.ms)
-                  .fade(duration: 800.ms),
+              ).animate().fade(duration: 800.ms),
             ),
             const SizedBox(height: 20),
             Text(

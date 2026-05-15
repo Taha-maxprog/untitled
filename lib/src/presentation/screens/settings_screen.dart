@@ -1,14 +1,27 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../config/app_info.dart';
 import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_typography.dart';
-import '../../localization/locale_provider.dart';
 import '../../core/utils/export_import_service.dart';
+import '../../data/repositories/prompt_repository_impl.dart';
+import '../../localization/locale_provider.dart';
 import '../providers/database_provider.dart';
+import '../providers/update_provider.dart';
 import '../../domain/entities/prompt_entity.dart';
-import 'package:path/path.dart' as p;
-import 'dart:io';
-import 'package:go_router/go_router.dart';
+
+
+Future<void> openUrl(String url) async {
+  if (await canLaunchUrl(Uri.parse(url))) {
+    await launchUrl(Uri.parse(url));
+  }
+}
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -17,11 +30,13 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isArabic = ref.watch(isArabicProvider);
     final locale = ref.watch(localeProvider);
+    final updateState = ref.watch(updateNotifierProvider);
+    final updateInfo = updateState.value;
+    final updateAvailable = updateInfo != null && updateInfo.isNewerThan(appVersion);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: ListView(
         children: [
           Text(
             isArabic ? 'الإعدادات' : 'Settings',
@@ -63,7 +78,8 @@ class SettingsScreen extends ConsumerWidget {
                   : 'Save JSON/MD/TXT file to exports folder'),
               trailing: PopupMenuButton<String>(
                 onSelected: (value) async {
-                  final repo = ref.read(promptRepositoryProvider);
+                  final db = await ref.read(localDatabaseProvider.future);
+                  final repo = PromptRepositoryImpl(db);
                   final prompts = await repo.getAllPrompts();
                   final service = ExportImportService();
                   File exported;
@@ -139,7 +155,8 @@ class SettingsScreen extends ConsumerWidget {
                   );
                   if (chosen != null) {
                     final imported = await service.importFromJson(chosen);
-                    final repo = ref.read(promptRepositoryProvider);
+                    final db = await ref.read(localDatabaseProvider.future);
+                    final repo = PromptRepositoryImpl(db);
                     for (final pEntity in imported) {
                       await repo.addPrompt(pEntity);
                     }
@@ -151,6 +168,33 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          Card(
+            color: AppColors.bgCard,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            child: ListTile(
+              leading:
+                  const Icon(Icons.system_update, color: AppColors.primaryPurple),
+              title: Text(isArabic ? 'التحديثات' : 'Updates',
+                  style: AppTypography.headingSmall(isArabic: isArabic)),
+              subtitle: Text(
+                updateState.isLoading
+                    ? (isArabic ? 'جارٍ البحث عن التحديثات...' : 'Checking for updates...')
+                    : updateAvailable
+                        ? (isArabic ? 'تحديث متاح' : 'Update available')
+                        : (isArabic ? 'أحدث إصدار مثبت' : 'Up to date'),
+                style: AppTypography.bodySmall(
+                    isArabic: isArabic, color: AppColors.textTertiary),
+              ),
+              trailing: updateAvailable
+                  ? TextButton(
+                      onPressed: () => openUrl(githubLatestReleasePageUrl),
+                      child: Text(isArabic ? 'فتح' : 'Open'),
+                    )
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 12),
           Card(
             color: AppColors.bgCard,
             shape:
@@ -188,7 +232,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: 24),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.info,

@@ -1,14 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:window_size/window_size.dart';
+import 'src/config/app_info.dart';
 import 'src/config/theme/theme_provider.dart';
 import 'src/localization/locale_provider.dart';
 import 'src/config/routes/app_router.dart';
+import 'src/presentation/providers/update_provider.dart';
 
 void main() async {
-  // Initialize Flutter bindings
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    setWindowTitle(appName);
+    setWindowMinSize(const Size(500, 850));
+    setWindowMaxSize(const Size(500, 850));
+  }
 
   runApp(
     const ProviderScope(
@@ -30,8 +40,8 @@ class _PromptPocketAppState extends ConsumerState<PromptPocketApp> {
   @override
   void initState() {
     super.initState();
-    // Initialize locale from storage
     _initializeLocale();
+    ref.read(updateNotifierProvider.notifier).checkForUpdates();
   }
 
   /// Initialize locale preference from storage
